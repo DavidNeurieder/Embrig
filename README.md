@@ -1,63 +1,103 @@
 # Embrig
 
-Deterministic embedded testing for CAN and Ethernet (UDP) networks — from
-software-in-the-loop (SIL) to hardware-in-the-loop (HIL). Describe your bus
-with a DBC file and a `vehicle.yaml` (config-driven nodes, or your own Rust
-ECUs), write test suites as plain YAML, and run the **same suite** against
-host-compiled firmware (SIL), a built-in virtual simulation, or a real CAN
-interface via SocketCAN — and against a virtual or real Ethernet (UDP) network
-for nodes that talk IP.
+> ⚠️ **Early-stage project:** Embrig is actively evolving. APIs and
+> configuration formats may change, and production use should be evaluated
+> carefully.
 
-The bundled EV powertrain example needs no CAN hardware to get started:
+**Write one deterministic embedded test suite — run it unchanged against a
+simulation, your host-compiled firmware (SIL), or a real ECU.** Describe your
+bus once — a DBC file for CAN, a netmap for Ethernet — define nodes in
+`vehicle.yaml` (config-driven, or your own Rust ECUs), write test suites as
+plain YAML, and run the **same suite** everywhere.
+
+## Try it in 30 seconds
+
+```text
+                ┌─────────────────────┐
+                │   YAML test suite   │
+                └──────────┬──────────┘
+                           │
+                     ┌─────▼─────┐
+                     │  Embrig   │
+                     └─────┬─────┘
+                           │
+     ┌─────────────────────┼─────────────────────┐
+     │                     │                     │
+     ▼                     ▼                     ▼
+ Virtual bus           SIL                  HIL
+ deterministic sim     your firmware        your ECU over
+ (config nodes,        on the host          SocketCAN, with
+ vECUs)                                     optional restbus
+```
+
+Requirements: **Rust stable** · **no CAN hardware** (the bundled example runs
+entirely on the built-in simulator) · any OS for virtual/SIL/UDP, Linux for
+SocketCAN/HIL.
 
 ```sh
+git clone https://github.com/DavidNeurieder/embrig && cd Embrig
 cargo run --bin embrig -- test examples/ev-powertrain/vehicle.yaml
 ```
 
 → `5 passed, 0 failed` (and the README in that directory shows how to flip one
 test to FAIL).
 
-## What it does
+A test is plain YAML — this is a real suite from the example
+(`examples/ev-powertrain/tests/overvoltage.yaml`):
 
-A Cargo workspace with nine crates:
+```yaml
+# Over 450 V the VCU refuses to enable the motor (safe state).
+name: overvoltage_disables_motor
+timeout: 5s
+steps:
+  - wait: { time: 300ms }
+  - set_signal: { ecu: battery, id: 0x100, signal: voltage, value: 460.0 }
+  - expect: { id: 0x220, signal: motor_enable, equals: false, within: 1s }
+  - expect: { id: 0x230, signal: state, equals: "SAFE", within: 1s }
+```
 
-| Crate | Purpose |
-| --- | --- |
-| `embrig-core` | deterministic virtual CAN simulation: `CanFrame`, integer-µs clock, `Ecu` trait, routing, fault injection, event recorder, the protocol-neutral `SignalCodec` seam |
-| `embrig-dbc` | DBC parser (`BO_`/`SG_`/`VAL_`) + signal codec (Intel/Motorola, signed, factor/offset) |
-| `embrig-canopen` | minimal CANopen (CiA 301) subset behind the codec seam: TPDO1/RPDO1, heartbeat, NMT — no third-party protocol stack |
-| `embrig-models` | vehicle YAML config, config-driven ECUs, reference EV vECUs (charger/VCU/motor) used by the bundled example |
-| `embrig-net` | deterministic virtual Ethernet (UDP) network: netmap codec, datagrams, `UdpEcu` trait, routing, fault injection |
-| `embrig-can` | async SocketCAN backend (feature `socketcan`) |
-| `embrig-sil` | software-in-the-loop: run host-compiled firmware against the virtual bus, wall-clock step budgets, `sil_run`/`sil_run_codec` helpers |
-| `embrig-test` | YAML test DSL, runner (virtual + SIL + UDP + hardware targets), HTML/JSON reports |
-| `embrig-cli` | the `embrig` binary: `init` / `simulate` / `test` / `report` |
+The same file runs against the simulator, against SIL firmware, and on a real
+bus — assertions decode named DBC signals, never raw bytes.
 
-## Concepts
+## Why Embrig?
 
-- **Bus from DBC** — any message map parses `BO_`/`SG_`/`VAL_` with Intel or
-  Motorola byte order, signed values, factor/offset scaling and symbolic value
-  tables. Assertions decode real signals, never raw bytes. DBC is the default
-  codec behind a protocol-neutral `SignalCodec` seam, so the same
-  `vehicle.yaml` + YAML suites can drive another protocol unchanged.
-- **Netmap for Ethernet** — a UDP network is described by a netmap instead of
-  a DBC: messages keyed by destination endpoint, with named fields at byte
-  offsets (`u8`, `bool`, little/big-endian integers, `f32le`/`f64le`, scaling
-  and symbolic values). Same DSL, same determinism, same fault injection —
-  just on IP.
-- **Nodes** — ECUs are either config-driven (signal values in YAML, no code)
-  or custom Rust ECUs implementing the `Ecu` (CAN) or `UdpEcu` (UDP) trait.
-  With SIL, the node under test is your **real firmware**, compiled for the
-  host.
-- **One suite, many targets** — the same YAML tests run against host-compiled
-  firmware (SIL), the virtual simulation, a live SocketCAN bus, or a UDP
-  network (virtual or a real socket). `set_signal`, `set_field` and `fault`
-  need the virtual router and are rejected with a clear error on real hardware
-  rather than silently ignored; on a SIL target, driving the firmware itself
-  is likewise rejected — you test it through the bus.
-- **Determinism** — the simulation steps on an integer-microsecond clock with
-  ECUs in config order, so a PASS→FAIL flip is always caused by your change —
-  never by the runner.
+Traditional embedded integration testing often looks like:
+
+```text
+firmware → hardware → CAN bus → test equipment → manual setup
+```
+
+Embrig lets you develop the test first:
+
+```text
+YAML test → deterministic virtual bus → SIL firmware → same test on hardware
+```
+
+- **No hardware during development** — design and run suites against the
+  built-in simulator; attach hardware only when it exists.
+- **Deterministic failures** — an integer-microsecond clock and fixed step
+  order mean a PASS→FAIL flip is always caused by your change, never by the
+  runner.
+- **One suite from simulation to HIL** — increase the realism of the
+  environment, not the test.
+- **Reproducible fault injection** — drop, delay or corrupt frames on demand
+  and replay the exact scenario any time.
+- **Your real firmware in the loop** — host-compiled ECU code runs against the
+  virtual bus in SIL.
+- **CAN and Ethernet under one model** — DBC for CAN, netmap for UDP, same
+  YAML DSL.
+
+## One suite, many targets
+
+| Target | Bus | What runs | How you select it |
+| --- | --- | --- | --- |
+| `virtual` *(default)* | simulated | config-driven nodes + custom Rust vECUs | `embrig test vehicle.yaml` |
+| `sil` | simulated | your host-compiled firmware via `SilRegistry` | from the crate |
+| `socketcan` | real | your ECU only — no rest bus | `--interface can0` |
+| `restbus` | real | your ECU **plus simulated peers** | `--interface hil` |
+| `udp` | Ethernet | UDP nodes / firmware, virtual or a real socket | `--interface udp` |
+
+The sections below show each mode end to end.
 
 ## CLI
 
@@ -184,6 +224,48 @@ powertrain (charger, VCU, motor) on a DBC-defined bus, with YAML test suites
 and a step-by-step walkthrough. See `examples/ev-powertrain/README.md` for the
 student walkthrough and a bill of materials (~€0 software, ~€15–30 with one
 real STM32 ECU).
+
+## Concepts
+
+- **Bus from DBC** — any message map parses `BO_`/`SG_`/`VAL_` with Intel or
+  Motorola byte order, signed values, factor/offset scaling and symbolic value
+  tables. Assertions decode real signals, never raw bytes. DBC is the default
+  codec behind a protocol-neutral `SignalCodec` seam, so the same
+  `vehicle.yaml` + YAML suites can drive another protocol unchanged.
+- **Netmap for Ethernet** — a UDP network is described by a netmap instead of
+  a DBC: messages keyed by destination endpoint, with named fields at byte
+  offsets (`u8`, `bool`, little/big-endian integers, `f32le`/`f64le`, scaling
+  and symbolic values). Same DSL, same determinism, same fault injection —
+  just on IP.
+- **Nodes** — ECUs are either config-driven (signal values in YAML, no code)
+  or custom Rust ECUs implementing the `Ecu` (CAN) or `UdpEcu` (UDP) trait.
+  With SIL, the node under test is your **real firmware**, compiled for the
+  host.
+- **One suite, many targets** — the same YAML tests run against host-compiled
+  firmware (SIL), the virtual simulation, a live SocketCAN bus, or a UDP
+  network (virtual or a real socket). `set_signal`, `set_field` and `fault`
+  need the virtual router and are rejected with a clear error on real hardware
+  rather than silently ignored; on a SIL target, driving the firmware itself
+  is likewise rejected — you test it through the bus.
+- **Determinism** — the simulation steps on an integer-microsecond clock with
+  ECUs in config order, so a PASS→FAIL flip is always caused by your change —
+  never by the runner.
+
+## How it's built
+
+A Cargo workspace with nine crates:
+
+| Crate | Purpose |
+| --- | --- |
+| `embrig-core` | deterministic virtual CAN simulation: `CanFrame`, integer-µs clock, `Ecu` trait, routing, fault injection, event recorder, the protocol-neutral `SignalCodec` seam |
+| `embrig-dbc` | DBC parser (`BO_`/`SG_`/`VAL_`) + signal codec (Intel/Motorola, signed, factor/offset) |
+| `embrig-canopen` | minimal CANopen (CiA 301) subset behind the codec seam: TPDO1/RPDO1, heartbeat, NMT — no third-party protocol stack |
+| `embrig-models` | vehicle YAML config, config-driven ECUs, reference EV vECUs (charger/VCU/motor) used by the bundled example |
+| `embrig-net` | deterministic virtual Ethernet (UDP) network: netmap codec, datagrams, `UdpEcu` trait, routing, fault injection |
+| `embrig-can` | async SocketCAN backend (feature `socketcan`) |
+| `embrig-sil` | software-in-the-loop: run host-compiled firmware against the virtual bus, wall-clock step budgets, `sil_run`/`sil_run_codec` helpers |
+| `embrig-test` | YAML test DSL, runner (virtual + SIL + UDP + hardware targets), HTML/JSON reports |
+| `embrig-cli` | the `embrig` binary: `init` / `simulate` / `test` / `report` |
 
 ## Guides
 

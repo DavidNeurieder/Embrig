@@ -96,6 +96,16 @@ a:hover { text-decoration: underline; }
   border-radius: 1px;
 }
 
+/* Early-stage banner */
+.stage-banner {
+  padding: 10px 22px;
+  text-align: center;
+  font-size: .9rem;
+  color: #7c4a03;
+  background: #fff4dd;
+  border-bottom: 1px solid #ecd9b0;
+}
+
 /* Hero */
 .hero {
   text-align: center;
@@ -269,9 +279,172 @@ kbd {
   color: var(--accent-dark); font-weight: 550; text-align: center;
 }
 
+/* Hero tagline (central thesis) */
+.tagline {
+  margin: 10px auto 0;
+  max-width: 720px;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 750;
+  letter-spacing: -.01em;
+}
+
+/* Architecture diagram (pure CSS, no images) */
+.arch { margin: 0 auto; max-width: 880px; }
+.arch-root {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  font-size: .85rem;
+  box-shadow: 0 6px 18px rgba(17,158,107,.25);
+}
+.arch-root::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 20px;
+  background: var(--border);
+  transform: translateX(-50%);
+}
+.arch-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 34px;
+}
+.arch-row::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  background: var(--border);
+}
+.arch-target {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.arch-target::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 2px;
+  height: 14px;
+  background: var(--border);
+  transform: translateX(-50%);
+}
+.arch-target strong { color: var(--accent-dark); font-size: .98rem; }
+.arch-target span { color: var(--muted); font-size: .85rem; }
+.arch-target.hil {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+}
+
+.audience {
+  max-width: 780px;
+  margin: 36px auto 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 1.02rem;
+}
+.audience em { font-style: normal; font-weight: 650; color: var(--text); }
+
+/* From laptop to hardware ladder */
+.ladder {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+.lp-step {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 18px 12px;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.lp-step strong { color: var(--accent-dark); font-size: .95rem; }
+.lp-step span { color: var(--muted); font-size: .82rem; }
+.lp-step.lp-hil {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+}
+.lp-arrow {
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+.ladder-note {
+  max-width: 680px;
+  margin: 32px auto 0;
+  text-align: center;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+/* Get started helpers */
+.nohw {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+  font-weight: 750;
+}
+.muted-center {
+  margin: 0 auto 22px;
+  max-width: 720px;
+  text-align: center;
+  color: var(--muted);
+}
+.gofurther { margin-top: 30px; }
+
 /* Footer */
 footer { padding: 34px 0; text-align: center; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--border); background: #fff; }
 footer a { color: var(--accent-dark); }
+
+@media (max-width: 760px) {
+  .ladder { flex-direction: column; }
+  .lp-arrow { transform: rotate(90deg); }
+}
+
+@media (max-width: 680px) {
+  .arch-root::after,
+  .arch-row::before,
+  .arch-target::before { display: none; }
+  .arch-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+  }
+}
 
 @media (max-width: 520px) {
   .step { flex-direction: column; gap: 10px; }

@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Embrig — Deterministic embedded CAN & Ethernet testing, SIL to HIL</title>
-  <meta name="description" content="Define any CAN network with a DBC file — or an Ethernet network with a netmap — and YAML, write test suites in plain YAML, and run them identically against host-compiled firmware (SIL), a deterministic virtual simulation, or a real bus over SocketCAN. Deterministic, no flaky tests.">
+  <meta name="description" content="One test suite. From simulation to real hardware. Define any CAN network with a DBC file — or an Ethernet network with a netmap — write test suites in plain YAML, and run them identically against host-compiled firmware (SIL), a deterministic virtual simulation, or a real bus over SocketCAN.">
   <link rel="canonical" href="https://davidneurieder.github.io/embrig/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Embrig">
-  <meta property="og:title" content="Embrig — Deterministic embedded CAN & Ethernet testing, SIL to HIL">
-  <meta property="og:description" content="Deterministic embedded testing. The same YAML tests run against host-compiled firmware (SIL), a virtual network, a real CAN bus over SocketCAN, or a UDP network.">
+  <meta property="og:title" content="Embrig — One test suite. From simulation to real hardware.">
+  <meta property="og:description" content="Deterministic embedded testing for CAN &amp; Ethernet. The same YAML tests run against host-compiled firmware (SIL), a virtual network, a real CAN bus over SocketCAN — with simulated rest-bus peers beside your ECU — or a UDP network.">
   <meta property="og:url" content="https://davidneurieder.github.io/embrig/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Embrig — Deterministic embedded CAN & Ethernet testing, SIL to HIL">
-  <meta name="twitter:description" content="The same YAML tests run against host-compiled firmware (SIL), a virtual network, a real CAN bus over SocketCAN, or a UDP network. Deterministic, no flaky tests.">
+  <meta name="twitter:title" content="Embrig — One test suite. From simulation to real hardware.">
+  <meta name="twitter:description" content="Deterministic embedded testing for CAN &amp; Ethernet. The same YAML tests run against SIL firmware, a virtual network, a real CAN bus over SocketCAN, or a UDP network. Deterministic, no flaky tests.">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
   {
@@ -22,7 +22,7 @@
     "name": "Embrig",
     "operatingSystem": "Linux, macOS, Windows",
     "applicationCategory": "DeveloperApplication",
-    "description": "Deterministic embedded CAN & Ethernet testing: run YAML test suites against host-compiled firmware (SIL), a virtual network, a real bus over SocketCAN, or a UDP network.",
+    "description": "One test suite. From simulation to real hardware. Deterministic embedded CAN & Ethernet testing: run YAML test suites against host-compiled firmware (SIL), a virtual network, a real bus over SocketCAN (with simulated rest-bus peers beside your ECU), or a UDP network.",
     "url": "https://davidneurieder.github.io/embrig/",
     "softwareVersion": "0.1.0",
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
@@ -31,6 +31,7 @@
   </script>
 </head>
 <body>
+  <div class="stage-banner" role="note">⚠️ Early-stage project — Embrig is actively evolving. APIs and configuration formats may change, and production use should be evaluated carefully.</div>
   <header class="hero">
     <div class="container">
       <div class="logo" role="img" aria-label="Embrig logo">
@@ -39,7 +40,8 @@
       </div>
       <span class="eyebrow">Rust · CAN · UDP · Deterministic</span>
       <h1>Embrig</h1>
-      <p class="lead">Define any CAN network with a DBC file — or an Ethernet network with a netmap — write test suites in plain YAML, and run the <strong>same suite</strong> against host-compiled firmware (SIL), a deterministic virtual simulation on your laptop, a real bus over SocketCAN, or a UDP network.</p>
+      <p class="tagline">One test suite. From simulation to real hardware.</p>
+      <p class="lead">Deterministic embedded testing for CAN &amp; Ethernet — define any network with a DBC file or a netmap, write suites in plain YAML, and run them against host-compiled firmware (SIL), a deterministic virtual simulation, a real ECU over SocketCAN, or a UDP network.</p>
       <div class="cta">
         <a class="btn btn-primary" href="#get-started">Get started</a>
         <a class="btn btn-ghost" href="https://github.com/DavidNeurieder/embrig">View source</a>
@@ -49,6 +51,21 @@
   </header>
 
   <main>
+    <section class="section" id="architecture">
+      <div class="container">
+        <figure class="arch" role="img" aria-label="One Embrig YAML test suite runs unchanged against four targets: the deterministic simulator, SIL firmware on the virtual bus, a real ECU over SocketCAN with simulated rest-bus peers, and Ethernet UDP nodes.">
+          <div class="arch-root">One YAML suite</div>
+          <div class="arch-row">
+            <div class="arch-target"><strong>Simulator</strong><span>deterministic virtual bus</span></div>
+            <div class="arch-target"><strong>SIL firmware</strong><span>host-compiled ECU code</span></div>
+            <div class="arch-target hil"><strong>Real ECU</strong><span>SocketCAN · restbus peers</span></div>
+            <div class="arch-target"><strong>Ethernet</strong><span>UDP nodes · netmap</span></div>
+          </div>
+        </figure>
+        <p class="audience">For embedded teams building ECUs, robots, vehicles and networked devices who want the same integration tests to run before <em>and</em> after hardware exists. A network simulator, a YAML test runner and a SIL/HIL harness — unified by one idea: write the test once.</p>
+      </div>
+    </section>
+
     <section class="section" id="features">
       <div class="container">
         <h2>Built for reproducibility</h2>
@@ -174,16 +191,38 @@
       </div>
     </section>
 
+    <section class="section" id="progression">
+      <div class="container">
+        <h2>From laptop to hardware</h2>
+        <div class="ladder">
+          <div class="lp-step"><strong>Simulation</strong><span>virtual bus on your laptop</span></div>
+          <div class="lp-arrow">→</div>
+          <div class="lp-step"><strong>SIL firmware</strong><span>your real control code</span></div>
+          <div class="lp-arrow">→</div>
+          <div class="lp-step"><strong>vCAN / SocketCAN</strong><span>loopback, then an adapter</span></div>
+          <div class="lp-arrow">→</div>
+          <div class="lp-step"><strong>HIL</strong><span>your ECU on the wire</span></div>
+          <div class="lp-arrow">→</div>
+          <div class="lp-step lp-hil"><strong>HIL + restbus</strong><span>simulated peers beside it</span></div>
+        </div>
+        <p class="ladder-note">Write the test once. Increase the realism of the environment without rewriting the test.</p>
+      </div>
+    </section>
+
     <section class="section section-tint" id="get-started">
       <div class="container">
         <h2>Get started in two minutes</h2>
-        <p class="center">A Rust workspace — clone, build, and run the example suite. No CAN hardware needed to start.</p>
+        <p class="nohw">No hardware. No CAN adapter. No setup.</p>
+        <p class="muted-center">A Rust workspace — clone it, run one command.</p>
         <div class="centered-code">
-          <pre class="code-block"><code># Run the example EV powertrain suite (virtual, no hardware needed)
-cargo run --bin embrig -- test examples/ev-powertrain/vehicle.yaml
-# → 5 passed, 0 failed
+          <pre class="code-block"><code>cargo run --bin embrig -- test examples/ev-powertrain/vehicle.yaml
 
-# Software-in-the-loop: your firmware on the virtual bus
+# → 5 passed, 0 failed</code></pre>
+        </div>
+
+        <p class="muted-center gofurther">Then go further — same suite, more realism:</p>
+        <div class="centered-code">
+          <pre class="code-block"><code># Software-in-the-loop: your firmware on the virtual bus
 cargo run --example sil_firmware --package embrig-sil
 # → 2 passed, 0 failed
 
