@@ -5,6 +5,7 @@ members = [
     "crates/embrig-dbc",
     "crates/embrig-canopen",
     "crates/embrig-models",
+    "crates/embrig-ecu",
     "crates/embrig-can",
     "crates/embrig-test",
     "crates/embrig-sil",
@@ -12,6 +13,7 @@ members = [
     "crates/embrig-cli",
     "firmware/controller",
     "firmware/robot",
+    "firmware/reference-vcu",
     "firmware/canopen-controller",
 ]
 
@@ -26,6 +28,7 @@ embrig-core = { path = "crates/embrig-core" }
 embrig-dbc = { path = "crates/embrig-dbc" }
 embrig-canopen = { path = "crates/embrig-canopen" }
 embrig-models = { path = "crates/embrig-models" }
+embrig-ecu = { path = "crates/embrig-ecu" }
 embrig-can = { path = "crates/embrig-can" }
 embrig-test = { path = "crates/embrig-test" }
 embrig-sil = { path = "crates/embrig-sil" }
@@ -33,6 +36,7 @@ embrig-net = { path = "crates/embrig-net" }
 
 fw-controller = { path = "firmware/controller" }
 fw-robot = { path = "firmware/robot" }
+fw-reference-vcu = { path = "firmware/reference-vcu" }
 fw-canopen-controller = { path = "firmware/canopen-controller" }
 
 serde = "1.0.229"

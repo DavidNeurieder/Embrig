@@ -221,6 +221,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "embrig-ecu"
+version = "0.1.0"
+dependencies = [
+ "embrig-core",
+]
+
+[[package]]
 name = "embrig-models"
 version = "0.1.0"
 dependencies = [
@@ -248,10 +255,12 @@ dependencies = [
  "embrig-canopen",
  "embrig-core",
  "embrig-dbc",
+ "embrig-ecu",
  "embrig-models",
  "embrig-test",
  "fw-canopen-controller",
  "fw-controller",
+ "fw-reference-vcu",
  "fw-robot",
  "serde-saphyr",
  "thiserror",
@@ -394,6 +403,14 @@ version = "0.1.0"
 dependencies = [
  "embrig-core",
  "embrig-dbc",
+]
+
+[[package]]
+name = "fw-reference-vcu"
+version = "0.1.0"
+dependencies = [
+ "embrig-core",
+ "embrig-ecu",
 ]
 
 [[package]]

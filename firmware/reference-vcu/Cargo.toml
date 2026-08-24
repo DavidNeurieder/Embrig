@@ -1,0 +1,10 @@
+[package]
+name = "fw-reference-vcu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Tiny reference vehicle-controller firmware built on embrig-ecu; validates the ECU-side API under Embrig SIL"
+
+[dependencies]
+embrig-core = { workspace = true }
+embrig-ecu = { workspace = true }

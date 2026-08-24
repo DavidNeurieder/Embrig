@@ -779,7 +779,7 @@ VAL_ 560 state 0 "OFF" 1 "READY" 2 "RUNNING" 3 "SAFE" 4 "FAULT" ;
         /// Serializes the rest-bus tests: only one rest bus may be live at a
         /// time, otherwise one test's frames would inject into another's sim
         /// on the shared vcan0.
-        static RESTBUS_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        static RESTBUS_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
         fn battery_yaml(tag: &str) -> PathBuf {
             tmp_file(
@@ -878,7 +878,7 @@ interfaces:
 
         #[tokio::test]
         async fn config_node_emits_periodically_on_the_bus() {
-            let _guard = RESTBUS_LOCK.lock().unwrap();
+            let _guard = RESTBUS_LOCK.lock().await;
             let Some(mut target) = fresh_target("periodic", battery_yaml("periodic")).await else {
                 return;
             };
@@ -899,7 +899,7 @@ interfaces:
 
         #[tokio::test]
         async fn set_signal_stimulus_works_on_the_rest_bus() {
-            let _guard = RESTBUS_LOCK.lock().unwrap();
+            let _guard = RESTBUS_LOCK.lock().await;
             let Some(mut target) = fresh_target("signal", battery_yaml("signal")).await else {
                 return;
             };
@@ -913,7 +913,7 @@ interfaces:
 
         #[tokio::test]
         async fn fault_drops_rest_bus_frames_on_the_bus() {
-            let _guard = RESTBUS_LOCK.lock().unwrap();
+            let _guard = RESTBUS_LOCK.lock().await;
             let Some(mut target) = fresh_target("fault", battery_yaml("fault")).await else {
                 return;
             };
@@ -929,7 +929,7 @@ interfaces:
 
         #[tokio::test]
         async fn real_bus_traffic_drives_the_reactive_rest_bus() {
-            let _guard = RESTBUS_LOCK.lock().unwrap();
+            let _guard = RESTBUS_LOCK.lock().await;
             let Some(mut target) = fresh_target("roundtrip", roundtrip_yaml("roundtrip")).await
             else {
                 return;

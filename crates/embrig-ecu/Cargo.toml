@@ -1,0 +1,9 @@
+[package]
+name = "embrig-ecu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Tiny hardware-independent ECU-side API (CAN bus + clock + tick lifecycle); Embrig SIL is one platform behind it"
+
+[dependencies]
+embrig-core = { workspace = true }

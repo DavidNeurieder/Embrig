@@ -253,7 +253,7 @@ real STM32 ECU).
 
 ## How it's built
 
-A Cargo workspace with nine crates:
+A Cargo workspace with ten crates:
 
 | Crate | Purpose |
 | --- | --- |
@@ -261,11 +261,22 @@ A Cargo workspace with nine crates:
 | `embrig-dbc` | DBC parser (`BO_`/`SG_`/`VAL_`) + signal codec (Intel/Motorola, signed, factor/offset) |
 | `embrig-canopen` | minimal CANopen (CiA 301) subset behind the codec seam: TPDO1/RPDO1, heartbeat, NMT — no third-party protocol stack |
 | `embrig-models` | vehicle YAML config, config-driven ECUs, reference EV vECUs (charger/VCU/motor) used by the bundled example |
+| `embrig-ecu` | tiny hardware-independent ECU-side API — `CanBus` + `Clock` traits and a plain tick lifecycle; Embrig SIL is one platform behind it, a real MCU would be another |
 | `embrig-net` | deterministic virtual Ethernet (UDP) network: netmap codec, datagrams, `UdpEcu` trait, routing, fault injection |
 | `embrig-can` | async SocketCAN backend (feature `socketcan`) |
 | `embrig-sil` | software-in-the-loop: run host-compiled firmware against the virtual bus, wall-clock step budgets, `sil_run`/`sil_run_codec` helpers |
 | `embrig-test` | YAML test DSL, runner (virtual + SIL + UDP + hardware targets), HTML/JSON reports |
 | `embrig-cli` | the `embrig` binary: `init` / `simulate` / `test` / `report` |
+
+The ECU side of the boundary is deliberately small and stays separate from
+the test runner: an application built on `embrig-ecu` depends on nothing
+else. [`firmware/reference-vcu`](firmware/reference-vcu) is the worked
+example — a ~150-line vehicle controller that unit-tests against a queued
+mock bus with no Embrig involved, then runs under SIL via the generic
+`SilNode` adapter in `cargo run --example vcu_sil --package embrig-sil`
+(same DBC and YAML suites as the virtual EV powertrain). It is reference
+material, not a framework: application logic belongs to your crate, never to
+`embrig-ecu`.
 
 ## Guides
 
@@ -304,6 +315,7 @@ cargo test --workspace --features socketcan
 cargo run --example sil_firmware --package embrig-sil
 cargo run --example robot_sil --package embrig-sil
 cargo run --example sil_canopen --package embrig-sil
+cargo run --example vcu_sil --package embrig-sil
 cargo run --example udp_rover --package embrig-test
 ```
 
